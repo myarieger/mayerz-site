@@ -1,0 +1,39 @@
+SITE MAYERZ.CA — mise en ligne avec GitHub Pages
+================================================
+
+Pages : index.html (accueil + portfolio), moi.html, contact.html, projet-1 à projet-6.html
+Dossier img/ = images. CNAME = votre domaine (mayerz.ca). Rien à installer.
+
+AVANT DE PUBLIER
+1. Formulaire : envoi par FormSubmit (gratuit, sans compte) vers myarieger@icloud.com.
+   Une fois le site en ligne, envoyez-vous un message de test depuis la page Contact, puis cliquez
+   sur le lien d activation reçu par courriel (regardez aussi les indésirables). Sans cette étape,
+   les messages ne sont pas livrés.
+2. Facebook : le lien du pied de page pointe déjà vers votre page.
+
+PUBLIER SUR GITHUB PAGES (gratuit)
+1. Sur github.com : New repository > nom « mayerz-site » > Public > Create.
+2. « uploading an existing file » : glissez TOUT le contenu du dossier mayerz-site
+   (fichiers ET dossier img, y compris CNAME) > Commit changes.
+3. Settings > Pages > Source : « Deploy from a branch », branche main, dossier / (root) > Save.
+4. Settings > Pages > Custom domain : mayerz.ca > Save. Cochez « Enforce HTTPS » quand c'est possible.
+
+DNS CHEZ RAPIDE.NET (zone DNS de mayerz.ca)
+- 4 enregistrements A pour mayerz.ca (@) :
+    185.199.108.153
+    185.199.109.153
+    185.199.110.153
+    185.199.111.153
+- 1 enregistrement CNAME : www  ->  VOTRE-NOM-GITHUB.github.io
+Supprimez les anciens A/CNAME qui pointent ailleurs. Propagation : quelques minutes à 24 h.
+
+POLICES : le kit Adobe Fonts « mayerz » (identifiant zao3ibz) est déjà branché dans toutes les pages.
+Si vous le modifiez sur fonts.adobe.com, l identifiant reste le même. Ajoutez le domaine mayerz.ca
+dans les réglages du projet web si Adobe vous le demande.
+
+FIDÉLITÉ AU DESIGN XD
+Sur ordinateur (écran de plus de 860 px), chaque page est générée directement à partir de l'export
+vectoriel de XD : mêmes formes, mêmes positions, mêmes textes, mise à l'échelle selon la largeur
+de l'écran. Les polices Gunter et Futura PT viennent du kit Adobe Fonts.
+Sur téléphone (860 px et moins), le site passe à une version adaptée.
+Seul ajout absent de XD : un bouton « Envoyer » sous le formulaire.
