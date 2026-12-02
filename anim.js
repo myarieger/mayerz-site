@@ -26,7 +26,7 @@
   function edgeLockHtml(el) {
     var box = el.closest('.page,section,header,footer') || el.parentNode;
     var r = el.getBoundingClientRect(), c = box.getBoundingClientRect();
-    function near(ov) { return ov > -12 && ov < 40; }
+    function near(ov) { return ov > -12 && ov < 70; }
     return { h: near(c.left - r.left) || near(r.right - c.right), v: near(c.top - r.top) || near(r.bottom - c.bottom) };
   }
   function htmlShapes() {
@@ -35,10 +35,10 @@
       var lock = edgeLockHtml(el);
       var wave = el.classList.contains('wave') || el.classList.contains('squiggle');
       var big = el.classList.contains('blob') || el.classList.contains('shape') || el.classList.contains('exp');
-      var amp = big ? between(7, 13) : between(4, 8);
+      var amp = big ? between(14, 24) : between(8, 14);
       el.style.setProperty('--dx', (wave || lock.h ? 0 : sign() * amp).toFixed(1) + 'px');
       el.style.setProperty('--dy', (lock.v ? 0 : sign() * amp * (wave ? .8 : 1)).toFixed(1) + 'px');
-      el.style.setProperty('--r', (wave || lock.h || lock.v ? 0 : sign() * between(.8, 2.2)).toFixed(2) + 'deg');
+      el.style.setProperty('--r', (wave || lock.h || lock.v ? 0 : sign() * between(1.5, 3.5)).toFixed(2) + 'deg');
       el.style.setProperty('--d', between(9, 15).toFixed(1) + 's');
       el.style.setProperty('--dl', '-' + between(0, 10).toFixed(1) + 's');
       /* .exp : seul le fond bouge (::before) — l'icône et le texte à l'intérieur restent immobiles */
@@ -103,6 +103,7 @@
     });
     function isIcon(l, s) {
       if (Math.max(s.w, s.h) > 200) return false;
+      if (rect(l).y + s.h / 2 < 200) return false;                         /* étoile de l’en-tête : c’est du décor */
       if (isRedOrBlue(paint(l).stroke)) return false;
       var q = rect(l), cx = q.x + q.w / 2, cy = q.y + q.h / 2;
       return bigs.some(function (b) {
@@ -125,7 +126,7 @@
       if (BG.test(fillAttr || '') && !leaf.closest('[stroke]')) { var sb = size(leaf); if (sb.w > 300 || sb.h > 300) return; }
       var s = size(leaf);
       if (!s.w && !s.h) return;
-      if (s.w > 1700 || s.h > 2500) return;                                /* fonds de page et grandes vagues pleine largeur */
+      if (s.h > 2500 || (s.w > 1700 && BG.test(fillAttr || ""))) return;   /* fonds de page uniquement (les grandes formes de décor, elles, bougent) */
       if (leaf.tagName === 'rect' && s.w > 200 && s.h > 200) return;       /* cartes / cadres de photos */
       if (isIcon(leaf, s)) return;                                         /* cube, crayon, étiquette, téléphones… posés sur une forme : ils ne bougent pas */
       if (leaf.tagName === 'rect' && leaf.parentNode && leaf.parentNode !== svg && hasContent(leaf.parentNode)) return;  /* cadre d'un logo / d'un texte : reste avec son texte */
@@ -150,11 +151,11 @@
     var rects = seen.map(rect);                                             /* mesuré avant que quoi que ce soit ne bouge */
     seen.forEach(function (unit, idx) {
       var s = size(unit), m = Math.max(s.w, s.h);
-      var amp = Math.min(16, 6 + m / 70);                                   /* grandes formes : ~15 px, petites : ~7 px (sur 1920) */
-      var rot = Math.max(.5, 1.8 - m / 800);                                /* grandes formes : presque pas de rotation */
+      var amp = Math.min(30, 12 + m / 40);                                 /* grandes formes : ~30 unités, petites : ~14 (sur 1920) */
+      var rot = Math.max(.9, 3 - m / 450);                                 /* grandes formes : rotation discrète, petites : plus marquée */
       /* forme collée à une marge de la page : elle reste collée (pas de déplacement vers/depuis cette marge, pas de rotation) */
       var q = rects[idx], W = vb.width, H = vb.height;
-      function near(ov) { return ov > -12 && ov < 45; }
+      function near(ov) { return ov > -12 && ov < 80; }
       var lockH = near(-q.x) || near(q.x + q.w - W), lockV = near(-q.y) || near(q.y + q.h - H);
       var g = document.createElementNS(NS, 'g');
       g.setAttribute('class', 'fl');
