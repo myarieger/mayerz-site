@@ -35,10 +35,11 @@
       var lock = edgeLockHtml(el);
       var wave = el.classList.contains('wave') || el.classList.contains('squiggle');
       var big = el.classList.contains('blob') || el.classList.contains('shape') || el.classList.contains('exp');
-      var amp = big ? between(14, 24) : between(8, 14);
+      var small = el.classList.contains('exp');                           /* bulles d'expertises : petites et serrées, elles bougent peu pour ne pas se chevaucher */
+      var amp = small ? between(2.5, 4.5) : big ? between(14, 24) : between(8, 14);
       el.style.setProperty('--dx', (wave || lock.h ? 0 : sign() * amp).toFixed(1) + 'px');
       el.style.setProperty('--dy', (lock.v ? 0 : sign() * amp * (wave ? .8 : 1)).toFixed(1) + 'px');
-      el.style.setProperty('--r', (wave || lock.h || lock.v ? 0 : sign() * between(1.5, 3.5)).toFixed(2) + 'deg');
+      el.style.setProperty('--r', (wave || lock.h || lock.v ? 0 : sign() * (small ? between(.6, 1.2) : between(1.5, 3.5))).toFixed(2) + 'deg');
       el.style.setProperty('--d', between(9, 15).toFixed(1) + 's');
       el.style.setProperty('--dl', '-' + between(0, 10).toFixed(1) + 's');
       /* .exp : seul le fond bouge (::before) — l'icône et le texte à l'intérieur restent immobiles */

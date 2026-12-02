@@ -268,3 +268,37 @@ form textarea{min-height:clamp(180px,17vw,330px);resize:vertical}
 @keyframes lgIn{from{opacity:0}to{opacity:1}}
 .lfade{animation:lgIn 1.2s ease-out both}
 @media (prefers-reduced-motion:reduce){.lfade{animation:none!important}}
+
+/* ===== iPhone / téléphones : garder la composition de la version ordinateur le plus possible ===== */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+a,button{-webkit-tap-highlight-color:rgba(0,0,0,.08)}
+@media (max-width:980px){
+  /* accueil : 4 expertises sur une rangée, portfolio sur 2 colonnes (comme sur ordinateur) */
+  .exp-row{grid-template-columns:repeat(4,1fr);gap:clamp(4px,1.4vw,10px)}
+  .exp{padding:4px;font-size:clamp(10px,2.7vw,15px);line-height:1.2;aspect-ratio:.9}
+  .exp svg{width:clamp(20px,6.4vw,38px);margin-bottom:clamp(2px,1vw,6px)}
+  .masonry{grid-template-columns:1fr 1fr;gap:clamp(8px,2.4vw,16px)}
+  .col{gap:clamp(8px,2.4vw,16px)}
+  .pc{padding:clamp(5px,1.6vw,10px);border-radius:clamp(14px,4vw,24px)}
+  .pc .ph{border-radius:clamp(10px,2.8vw,16px)}
+  .pc h3{font-size:clamp(11px,3.3vw,19px);margin:clamp(8px,2.4vw,14px) 4px 4px}
+  .pc p{font-size:clamp(9.5px,2.7vw,14px);margin:0 4px 6px;line-height:1.4}
+  /* pages projet : les rangées d'images gardent leurs 2 / 3 / 4 colonnes */
+  .row2{grid-template-columns:1.12fr .88fr;gap:clamp(8px,2.4vw,16px)}
+  .row3{grid-template-columns:repeat(3,1fr);gap:clamp(6px,1.8vw,14px)}
+  .row4{grid-template-columns:repeat(4,1fr);gap:clamp(5px,1.4vw,12px)}
+  .stack{gap:clamp(8px,2.4vw,16px)}
+  .row2 .card,.row3 .card,.row4 .card{padding:clamp(5px,1.6vw,10px);border-radius:clamp(14px,4vw,24px)}
+  .row2 .card .ph,.row3 .card .ph,.row4 .card .ph{border-radius:clamp(10px,2.8vw,16px)}
+  .row2 .cap,.row3 .cap,.row4 .cap{flex-direction:column;gap:2px;padding:clamp(6px,2vw,12px) 4px 4px}
+  .row2 .cap h3,.row3 .cap h3,.row4 .cap h3{font-size:clamp(10.5px,3.1vw,17px)}
+  .row2 .cap p,.row3 .cap p,.row4 .cap p{font-size:clamp(9px,2.6vw,13px);text-align:left}
+}
+@media (max-width:560px){
+  /* iOS zoome automatiquement dans un champ dont le texte fait moins de 16 px : on évite ça */
+  form input,form textarea{font-size:16px}
+  /* zones de toucher plus confortables (≈44 px) pour la navigation */
+  .nav a{padding:12px 3px}
+  .back a{padding:8px 0;display:inline-block}
+  .btn{padding:18px 36px}
+}
