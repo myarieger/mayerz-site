@@ -212,23 +212,34 @@
     function build() {
     if (document.fonts && document.fonts.check && !document.fonts.check('149px gunter')) { fallback(); return; }
     var NS2 = 'http://www.w3.org/2000/svg';
+    /* Les mots MAY et ERZ ne sont jamais découpés (l'espacement et le rapprochement des lettres restent ceux du design XD).
+       On en fait des copies entières, chacune visible seulement dans la « tranche » d'une lettre, et on fait apparaître les tranches l'une après l'autre.
+       Quand tout est apparu, les copies disparaissent et le vrai logo d'origine prend la place : résultat final strictement identique. */
     var DELAYS = [0.1, 0.45, 0.85, 1.15, 1.55, 1.95];                        /* M A Y E R Z, mesurés sur la vidéo */
-    var n = 0;
-    [may, erz].forEach(function (text) {
-      var t = text.querySelector('tspan'); if (!t) return;
-      var word = t.textContent, pos = [];
-      for (var i = 0; i < word.length; i++) pos.push(t.getStartPositionOfChar(i).x);   /* positions réelles, quelle que soit la police */
-      var y = t.getAttribute('y') || '0';
-      while (text.firstChild) text.removeChild(text.firstChild);
-      for (var j = 0; j < word.length; j++) {
-        var s = document.createElementNS(NS2, 'tspan');
-        s.setAttribute('x', pos[j]); s.setAttribute('y', y);
-        s.setAttribute('class', 'lc');
-        s.style.animationDelay = DELAYS[n++] + 's';
-        s.textContent = word[j];
-        text.appendChild(s);
-      }
+    /* [mot, x début, x fin] dans le repère du logo (Gunter, 149 px) ; M|A en 158,5 · A|Y en 278,2 · E|R en 134,6 · R|Z en 266,2 */
+    var SLICES = [[may, -40, 158.5, 0, 172], [may, 158.5, 278.2, 0, 172], [may, 278.2, 480, 0, 172],
+                  [erz, -40, 134.6, 172, 340], [erz, 134.6, 266.2, 172, 340], [erz, 266.2, 480, 172, 340]];
+    var defs = svg.querySelector('defs') || svg.insertBefore(document.createElementNS(NS2, 'defs'), svg.firstChild);
+    var parent = may.parentNode.parentNode;                                   /* le groupe du logo (a > text) */
+    var copies = [];
+    SLICES.forEach(function (sl, i) {
+      var cp = document.createElementNS(NS2, 'clipPath'); cp.setAttribute('id', 'lcClip' + i);
+      var r = document.createElementNS(NS2, 'rect');
+      r.setAttribute('x', sl[1]); r.setAttribute('width', sl[2] - sl[1]); r.setAttribute('y', sl[3]); r.setAttribute('height', sl[4] - sl[3]);
+      cp.appendChild(r); defs.appendChild(cp);
+      var g = document.createElementNS(NS2, 'g');
+      g.setAttribute('clip-path', 'url(#lcClip' + i + ')'); g.setAttribute('class', 'lc'); g.setAttribute('aria-hidden', 'true');
+      g.style.animationDelay = DELAYS[i] + 's';
+      var c = sl[0].cloneNode(true); c.removeAttribute('id');
+      g.appendChild(c); parent.appendChild(g); copies.push(g);
     });
+    may.style.visibility = 'hidden'; erz.style.visibility = 'hidden';        /* les originaux attendent la fin des apparitions */
+    function swap() {
+      may.style.visibility = ''; erz.style.visibility = '';
+      copies.forEach(function (g) { if (g.parentNode) g.parentNode.removeChild(g); });
+    }
+    copies[copies.length - 1].addEventListener('animationend', swap);
+    setTimeout(swap, 4000);                                                  /* filet de sécurité */
 
     var len = 2 * (frame.width.baseVal.value + frame.height.baseVal.value);
     frame.style.setProperty('--len', len.toFixed(1));
