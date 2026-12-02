@@ -16,16 +16,22 @@ PUBLIER SUR GITHUB PAGES (gratuit)
 2. « uploading an existing file » : glissez TOUT le contenu du dossier mayerz-site
    (fichiers ET dossier img, y compris CNAME) > Commit changes.
 3. Settings > Pages > Source : « Deploy from a branch », branche main, dossier / (root) > Save.
-4. Settings > Pages > Custom domain : mayerz.ca > Save. Cochez « Enforce HTTPS » quand c'est possible.
+4. Settings > Pages > Custom domain : mayerz.ca > Save. (Le HTTPS est géré par Cloudflare : voir plus bas.)
 
-DNS CHEZ RAPIDE.NET (zone DNS de mayerz.ca)
-- 4 enregistrements A pour mayerz.ca (@) :
-    185.199.108.153
-    185.199.109.153
-    185.199.110.153
-    185.199.111.153
-- 1 enregistrement CNAME : www  ->  VOTRE-NOM-GITHUB.github.io
-Supprimez les anciens A/CNAME qui pointent ailleurs. Propagation : quelques minutes à 24 h.
+DOMAINE, DNS ET HTTPS (configuration actuelle, décembre 2026)
+- Le nom de domaine mayerz.ca est enregistré chez Rapide.net (registraire : Register.ca). Expire le
+  1er décembre 2027 : activez le renouvellement automatique dans la Zone clients > Facturation.
+- Le DNS est géré par CLOUDFLARE (les serveurs de noms de mayerz.ca pointent vers Cloudflare).
+  Enregistrements DNS dans Cloudflare (tous en mode « Proxied », nuage orange) :
+    4 enregistrements A pour mayerz.ca : 185.199.108.153, 185.199.109.153, 185.199.110.153, 185.199.111.153
+    1 enregistrement CNAME : www  ->  myarieger.github.io
+- HTTPS : fourni par Cloudflare. Réglages : SSL/TLS > mode « Full » ; SSL/TLS > Edge Certificates >
+  « Always Use HTTPS » activé. Ne remettez PAS les enregistrements en « DNS only » (nuage gris) : le
+  site repasserait en http seulement. Le certificat se renouvelle tout seul.
+- GitHub Pages (Settings > Pages) affichera « DNS check unsuccessful » : c'est normal avec Cloudflare
+  devant, ne pas en tenir compte. Le champ « Custom domain » doit rester mayerz.ca.
+- Comptes protégés par la vérification en deux étapes : GitHub, Cloudflare. Gardez les codes de secours
+  dans un endroit sûr, hors de l'ordinateur.
 
 POLICES : le kit Adobe Fonts « mayerz » (identifiant zao3ibz) est déjà branché dans toutes les pages.
 Si vous le modifiez sur fonts.adobe.com, l identifiant reste le même. Ajoutez le domaine mayerz.ca
