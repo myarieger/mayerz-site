@@ -224,3 +224,8 @@ form textarea{min-height:clamp(180px,17vw,330px);resize:vertical}
 .fvid{width:100%;height:100%;background:#E8E1D3}
 .fvid video{width:100%;height:100%;object-fit:cover;display:block}
 @media (max-width:860px){.desktop-stage{display:none}.mobile-flow{display:block}}
+/* Textes mixtes (ex. flèche en Lucida Grande + texte en Futura PT) : police propre à chaque segment */
+.stage tspan[font-family^="FuturaPT"]{font-family:'futura-pt','Jost','Futura','Century Gothic',sans-serif}
+.stage tspan[font-family^="Gunter"]{font-family:'gunter','Syne','Futura',sans-serif}
+.stage tspan[font-family^="PlayfairDisplay"]{font-family:'Playfair Display',Georgia,serif}
+.stage tspan[font-family^="LucidaGrande"]{font-family:'Lucida Grande','Lucida Sans Unicode','Lucida Sans',Verdana,sans-serif}
