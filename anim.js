@@ -30,7 +30,7 @@
     return { h: near(c.left - r.left) || near(r.right - c.right), v: near(c.top - r.top) || near(r.bottom - c.bottom) };
   }
   function htmlShapes() {
-    var sel = '.blob,.dot,.wave,.squiggle,.exp,.blobframe .shape,.top .star';
+    var sel = '.blob,.dot,.wave,.squiggle,.exp,.blobframe .shape';
     document.querySelectorAll(sel).forEach(function (el) {
       var lock = edgeLockHtml(el);
       var wave = el.classList.contains('wave') || el.classList.contains('squiggle');
@@ -146,6 +146,8 @@
 
     /* ne pas animer un élément déjà contenu dans une autre unité */
     seen = seen.filter(function (u) { return !seen.some(function (o) { return o !== u && o.contains(u); }); });
+    /* en-tête : l’étoile et le rond rouge qui indique la page courante restent immobiles */
+    seen = seen.filter(function (u) { var q = rect(u); return !(Math.max(q.w, q.h) <= 150 && q.y + q.h / 2 < 220); });
 
     var items = [];
     var rects = seen.map(rect);                                             /* mesuré avant que quoi que ce soit ne bouge */
