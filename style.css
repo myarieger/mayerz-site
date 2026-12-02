@@ -326,3 +326,6 @@ a,button{-webkit-tap-highlight-color:rgba(0,0,0,.08)}
 .logo-big .lg-frame{fill:none;stroke:#231f20;stroke-width:3;stroke-miterlimit:10}
 .logo-big text{font-family:'gunter','Syne','Futura',sans-serif;fill:#231f20;font-size:149px}
 .logo-pre .logo-big{opacity:0;animation:lpShow .01s 5s forwards}   /* caché avant l'animation (filet de sécurité sans JavaScript) */
+
+/* ===== Projet 4 (ordinateur) : affiche animée = vraie vidéo HTML posée sur le design (au lieu d'un foreignObject, mal placé sous Safari) ===== */
+.fvid-ov{position:absolute;left:61.979%;top:42.041%;width:28.646%;height:13.885%;overflow:hidden;background:#E8E1D3}

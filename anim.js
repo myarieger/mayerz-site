@@ -459,8 +459,24 @@
     }
   }
 
+  /* ---------- 6. Vidéos animées (affiche « Juste aujourd'hui ») : démarrage fiable, pause hors de l'écran ---------- */
+  function videos() {
+    Array.prototype.forEach.call(document.querySelectorAll('video[autoplay]'), function (v) {
+      v.muted = true; v.setAttribute('playsinline', '');
+      function play() { var p = v.play(); if (p && p.catch) p.catch(function () {}); }
+      if (REDUCED) { v.pause(); v.removeAttribute('autoplay'); v.setAttribute('controls', ''); return; }   /* animations réduites : image fixe + bouton lecture */
+      play();
+      if ('IntersectionObserver' in window) {
+        new IntersectionObserver(function (es) {
+          es.forEach(function (e) { if (e.isIntersecting) play(); else v.pause(); });
+        }, { threshold: .15 }).observe(v);
+      }
+      v.addEventListener('canplay', function () { if (v.paused && v.getBoundingClientRect().height) play(); });
+    });
+  }
+
   function safe(f) { try { f(); } catch (e) { if (window.console) console.warn("anim.js", e); } }
-  function start() { safe(htmlShapes); safe(svgShapes); }
+  function start() { safe(htmlShapes); safe(svgShapes); safe(videos); }
   function startLogo() { if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { safe(logoIntro); }); else safe(logoIntro); }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", function () { start(); startLogo(); }); else { start(); startLogo(); }
   window.addEventListener("load", function () { safe(svgShapes); scheduleMobile(); });
