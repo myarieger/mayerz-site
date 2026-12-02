@@ -274,6 +274,16 @@
         return e;
       }
       var hasSquiggle = !!flow.querySelector('svg.squiggle');
+      /* espaces libres de la page (entre les textes et au-dessus du trait noir du pied de page) : la grande vague bleue y reste coincée */
+      var footEl = flow.querySelector('.foot-in'), footY = footEl ? footEl.getBoundingClientRect().top - fr.top : Infinity;
+      var obs = Array.prototype.map.call(flow.querySelectorAll('p,h1,h2,h3,.sec-no,.eyebrow'), function (el) {
+        var r = el.getBoundingClientRect(); return { t: r.top - fr.top, b: r.bottom - fr.top };
+      }).filter(function (h) { return h.b - h.t > 0; });
+      if (footY < Infinity) obs.push({ t: footY, b: footY + 2 });
+      obs.sort(function (a, b) { return a.t - b.t; });
+      var gaps = [], curEnd = 0;
+      obs.forEach(function (o) { if (o.t > curEnd) gaps.push([curEnd, o.t]); curEnd = Math.max(curEnd, o.b); });
+      if (Hm > curEnd) gaps.push([curEnd, Hm]);
       var pageSvg = mkSvg(Wm, Hm, flow), heroSvg = heroOK ? mkSvg(Wm, heroH, hero) : null;
 
       var rects = dec.units.map(rect);
@@ -301,11 +311,30 @@
         var mx = cx * s, wpx = q.w * s, hpx = q.h * s;
         /* formes des marges (hors bandeau du haut) : un peu plus vers le bord, comme sur le web où elles dépassent de la colonne de texte sans la recouvrir */
         if (!inHero) { if (cx < W * .18) mx -= wpx * .3; else if (cx > W * .82) mx += wpx * .3; }
+        /* grande vague bleue : elle se pose dans l'espace libre le plus proche (entre deux textes, ou au-dessus du trait noir du pied de page),
+           s'aplatit un peu si l'espace est trop petit, et son mouvement ne dépasse jamais cet espace */
+        var isWave = !inHero && q.w > 1200 && cs.fill === 'none' && dec.isRedOrBlue(cs.stroke) && !/rgb\(2[0-9]{2}/.test(cs.stroke);
+        var sy = 1, waveMove = 0;
+        if (isWave) {
+          var padW = 6, mv = Math.min(8, 4 + (m * s) / 30), best = null, bd = 1e9, my0 = my;
+          gaps.forEach(function (g) {
+            if (g[1] - g[0] < 34) return;
+            var d = my0 < g[0] ? g[0] - my0 : (my0 > g[1] ? my0 - g[1] : 0);
+            if (d < bd) { bd = d; best = g; }
+          });
+          if (best) {
+            sy = Math.max(.4, Math.min(1, (best[1] - best[0] - 2 * padW - 2 * mv) / hpx));
+            hpx = hpx * sy;
+            var lo = best[0] + padW + mv + hpx / 2, hi = best[1] - padW - mv - hpx / 2;
+            my = hi >= lo ? Math.min(hi, Math.max(lo, my)) : (best[0] + best[1]) / 2;
+            waveMove = Math.max(0, Math.min(mv, (best[1] - best[0] - hpx) / 2 - padW));
+          }
+        }
         /* trop loin de la page (hors champ) : inutile */
         if (my + hpx / 2 < -40 || my - hpx / 2 > hostH + 40) return;
 
         var outer = document.createElementNS(NS, 'g');
-        outer.setAttribute('transform', 'translate(' + (mx - cx * s).toFixed(2) + ' ' + (my - cy * s).toFixed(2) + ') scale(' + s.toFixed(5) + ')');
+        outer.setAttribute('transform', 'translate(' + (mx - cx * s).toFixed(2) + ' ' + (my - cy * s * sy).toFixed(2) + ') scale(' + s.toFixed(5) + ' ' + (s * sy).toFixed(5) + ')');
         var wrap = document.createElementNS(NS, 'g');
         if (!REDUCED) {
           /* forme collée à un bord de la page : elle y reste collée */
@@ -316,12 +345,24 @@
           var rot = Math.max(.9, 3 - (m * s) / 90);
           wrap.setAttribute('class', 'fl');
           wrap.style.setProperty('--dx', (lockH ? 0 : sign() * between(au * .6, au)).toFixed(1) + 'px');
-          wrap.style.setProperty('--dy', (lockV ? 0 : sign() * between(au * .6, au)).toFixed(1) + 'px');
-          wrap.style.setProperty('--r', (lockH || lockV ? 0 : sign() * between(rot * .5, rot)).toFixed(2) + 'deg');
+          if (isWave) {                                                      /* vague : déplacement vertical limité à l'espace libre, pas de rotation */
+            wrap.style.setProperty('--dy', (sign() * between(.7, 1) * waveMove / (s * sy)).toFixed(1) + 'px');
+            wrap.style.setProperty('--r', '0deg');
+          } else {
+            wrap.style.setProperty('--dy', (lockV ? 0 : sign() * between(au * .6, au)).toFixed(1) + 'px');
+            wrap.style.setProperty('--r', (lockH || lockV ? 0 : sign() * between(rot * .5, rot)).toFixed(2) + 'deg');
+          }
           wrap.style.setProperty('--d', between(9, 15).toFixed(1) + 's');
           wrap.style.setProperty('--dl', '-' + between(0, 10).toFixed(1) + 's');
         }
         wrap.appendChild(chain(unit, svg));
+        if (sy < 1) {                                                         /* vague aplatie : le trait garde son épaisseur d'origine */
+          var leafE = unit.querySelector('path,ellipse,circle,rect,polygon') || unit;
+          var swd = parseFloat(getComputedStyle(leafE).strokeWidth) || 0;
+          Array.prototype.forEach.call(wrap.querySelectorAll('path,ellipse,circle,rect,polygon'), function (e) {
+            e.setAttribute('vector-effect', 'non-scaling-stroke'); e.style.strokeWidth = (swd * s).toFixed(2) + 'px';
+          });
+        }
         outer.appendChild(wrap); hostSvg.appendChild(outer);
         built.push({ g: wrap, y: my - hpx / 2 + (hostSvg === heroSvg ? heroTop - fr.top : 0), h: hpx });
       });
