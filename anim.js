@@ -134,6 +134,8 @@
 
     /* ne pas garder un élément déjà contenu dans une autre unité */
     seen = seen.filter(function (u) { return !seen.some(function (o) { return o !== u && o.contains(u); }); });
+    /* ni filets fins de séparation, ni petites pastilles de légende : ce sont des éléments de contenu, pas des formes de décor */
+    seen = seen.filter(function (u) { var q = rect(u); return Math.max(q.w, q.h) >= 30 && Math.min(q.w, q.h) >= 6; });
     /* en-tête : l’étoile et le rond rouge qui indique la page courante restent immobiles */
     seen = seen.filter(function (u) { var q = rect(u); return !(Math.max(q.w, q.h) <= 150 && q.y + q.h / 2 < 220); });
     return { units: seen, rect: rect, size: size, isRedOrBlue: isRedOrBlue, paint: paint };
@@ -275,15 +277,19 @@
       var pageSvg = mkSvg(Wm, Hm, flow), heroSvg = heroOK ? mkSvg(Wm, heroH, hero) : null;
 
       var rects = dec.units.map(rect);
+      /* zones des photos / maquettes du design web : une forme posée derrière une photo suit déjà cette photo (cadre de la maquette en HTML) */
+      var imgBoxes = Array.prototype.map.call(svg.querySelectorAll('[fill^="url(#pattern"], image'), function (e) { return rect(e); })
+        .filter(function (b) { return b.w > 120 && b.h > 120; });
       dec.units.forEach(function (unit, idx) {
         if (SKIP_IDS.indexOf(unit.id) > -1 || SKIP_IDS.indexOf((unit.querySelector('[id]') || {}).id) > -1) return;
         var q = rects[idx], m = Math.max(q.w, q.h), cx = q.x + q.w / 2, cy = q.y + q.h / 2;
         var cs = dec.paint(unit.querySelector('path,ellipse,circle,rect,polygon') || unit);
         if (m <= 110 && /rgb\(2[0-9]{2},\s*[0-9]{1,2},\s*[0-9]{1,2}\)/.test(cs.stroke + cs.fill)) return;   /* ronds rouges des titres : déjà en HTML */
         /* trait bleu des pages projet : le trait bleu HTML (entre la description et les cartes) est au même endroit relatif, sans traverser le texte */
-        if (hasSquiggle && cs.fill === 'none' && dec.isRedOrBlue(cs.stroke) && !/rgb\(2[0-9]{2}/.test(cs.stroke)) return;
+        if (hasSquiggle && q.w < 1200 && cs.fill === 'none' && dec.isRedOrBlue(cs.stroke) && !/rgb\(2[0-9]{2}/.test(cs.stroke)) return;
 
         var inHero = heroOK && !!unit.closest('#Mask_Group_1');
+        if (!inHero && imgBoxes.some(function (b) { return cx > b.x && cx < b.x + b.w && cy > b.y && cy < b.y + b.h; })) return;
         var my, host, hostSvg, hostH;
         if (inHero) {
           my = mLogoC + (cy - dLogoC) * s; hostSvg = heroSvg; hostH = heroH;
@@ -293,6 +299,8 @@
           my = near.M + (cy - near.L) * s; hostSvg = pageSvg; hostH = Hm;
         }
         var mx = cx * s, wpx = q.w * s, hpx = q.h * s;
+        /* formes des marges (hors bandeau du haut) : un peu plus vers le bord, comme sur le web où elles dépassent de la colonne de texte sans la recouvrir */
+        if (!inHero) { if (cx < W * .18) mx -= wpx * .3; else if (cx > W * .82) mx += wpx * .3; }
         /* trop loin de la page (hors champ) : inutile */
         if (my + hpx / 2 < -40 || my - hpx / 2 > hostH + 40) return;
 

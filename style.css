@@ -176,7 +176,6 @@ form textarea{min-height:clamp(180px,17vw,330px);resize:vertical}
   .squiggle{margin-left:-20px}
   .foot-in{grid-template-columns:1fr;justify-items:start}
   .foot-nav{padding-left:0}
-  .p-title-row .dot{display:none}
   form{grid-template-columns:1fr}
   .blob.hide-m{display:none}
 }
@@ -311,4 +310,11 @@ a,button{-webkit-tap-highlight-color:rgba(0,0,0,.08)}
   .hero svg.mdecor{z-index:0}
   .hero .logo-big{top:calc(100vw*561/1920*1.1);transform:translate(-50%,-50%);width:max(34vw,128px)}
   .mdecor .mobile-flow .blob,.mdecor .mobile-flow svg.wave{display:none}      /* anciennes formes approximatives remplacées par les vraies */
+}
+
+/* ===== Téléphone : espacements des en-têtes de pages ===== */
+@media (max-width:860px){
+  .p-head .eyebrow{margin-bottom:clamp(20px,6vw,30px)}      /* « 02 — Portfolio / Projet 01 » respire au-dessus du titre */
+  .back{gap:0}                                             /* « Retour à l'accueil » et « Projet précédent » plus rapprochés */
+  .back a{padding:5px 0}
 }
