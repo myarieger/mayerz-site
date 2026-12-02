@@ -396,10 +396,14 @@
     if (REDUCED) return;
     var root = document.documentElement;
     function reveal() { root.classList.remove('logo-pre'); }
-    var may = document.getElementById('MAY'), erz = document.getElementById('ERZ');
-    var frame = document.getElementById('Rectangle_4');
-    var svg = document.querySelector('svg.stage');
-    if (!may || !erz || !frame || !svg || !svg.getBoundingClientRect().width) { reveal(); return; }  /* pas d'accueil, ou version téléphone */
+    /* ordinateur : le logo du SVG du design ; téléphone : le même logo dessiné en SVG dans le haut de l'accueil */
+    var mobileLogo = isMobile();
+    var svg = mobileLogo ? document.querySelector('.hero svg.logo-big') : document.querySelector('svg.stage');
+    var may = mobileLogo ? (svg && svg.querySelector('.lg-may')) : document.getElementById('MAY');
+    var erz = mobileLogo ? (svg && svg.querySelector('.lg-erz')) : document.getElementById('ERZ');
+    var frame = mobileLogo ? (svg && svg.querySelector('.lg-frame')) : document.getElementById('Rectangle_4');
+    var logoGroup = mobileLogo ? svg : document.getElementById('Group_3');
+    if (!may || !erz || !frame || !svg || !svg.getBoundingClientRect().width) { reveal(); return; }  /* pas d'accueil */
     setTimeout(reveal, 5000);                                                /* filet de sécurité : le logo ne reste jamais caché */
 
     /* On attend que la vraie police du logo (Gunter) soit chargée AVANT de mesurer les lettres,
@@ -410,7 +414,7 @@
     wait.then(function () { try { build(); } catch (e) { fallback(); } });
 
     function fallback() {                                                    /* police introuvable : fondu simple du logo entier, sans rien déformer */
-      var g = document.getElementById('Group_3'); if (g) g.setAttribute('class', 'lfade');
+      if (logoGroup) logoGroup.classList.add('lfade');
       reveal();
     }
 
@@ -425,15 +429,16 @@
       var SLICES = [[may, -40, 158.5, 0, 172], [may, 158.5, 278.2, 0, 172], [may, 278.2, 480, 0, 172],
                     [erz, -40, 134.6, 172, 340], [erz, 134.6, 266.2, 172, 340], [erz, 266.2, 480, 172, 340]];
       var defs = svg.querySelector('defs') || svg.insertBefore(document.createElementNS(NS2, 'defs'), svg.firstChild);
-      var parent = may.parentNode.parentNode;                                   /* le groupe du logo (a > text) */
+      var parent = may.parentNode.tagName.toLowerCase() === 'a' ? may.parentNode.parentNode : may.parentNode;   /* le groupe du logo (a > text sur ordinateur) */
+      var pre = mobileLogo ? 'lcm' : 'lc';                                      /* identifiants distincts ordinateur / téléphone */
       var copies = [];
       SLICES.forEach(function (sl, i) {
-        var cp = document.createElementNS(NS2, 'clipPath'); cp.setAttribute('id', 'lcClip' + i);
+        var cp = document.createElementNS(NS2, 'clipPath'); cp.setAttribute('id', pre + 'Clip' + i);
         var r = document.createElementNS(NS2, 'rect');
         r.setAttribute('x', sl[1]); r.setAttribute('width', sl[2] - sl[1]); r.setAttribute('y', sl[3]); r.setAttribute('height', sl[4] - sl[3]);
         cp.appendChild(r); defs.appendChild(cp);
         var g = document.createElementNS(NS2, 'g');
-        g.setAttribute('clip-path', 'url(#lcClip' + i + ')'); g.setAttribute('class', 'lc'); g.setAttribute('aria-hidden', 'true');
+        g.setAttribute('clip-path', 'url(#' + pre + 'Clip' + i + ')'); g.setAttribute('class', 'lc'); g.setAttribute('aria-hidden', 'true');
         g.style.animationDelay = DELAYS[i] + 's';
         var c = sl[0].cloneNode(true); c.removeAttribute('id');
         g.appendChild(c); parent.appendChild(g); copies.push(g);
@@ -448,7 +453,7 @@
 
       var len = 2 * (frame.width.baseVal.value + frame.height.baseVal.value);
       frame.style.setProperty('--len', len.toFixed(1));
-      frame.setAttribute('class', 'lframe');
+      frame.classList.add('lframe');
       frame.addEventListener('animationend', function () { frame.style.strokeDasharray = 'none'; frame.style.strokeDashoffset = '0'; });
       reveal();
     }
