@@ -264,3 +264,7 @@ form textarea{min-height:clamp(180px,17vw,330px);resize:vertical}
 @keyframes lmIn{from{opacity:0}to{opacity:1}}
 @media (max-width:860px){.hero .logo-big{animation:lmIn 1.2s ease-out .2s both}}
 @media (max-width:860px) and (prefers-reduced-motion:reduce){.hero .logo-big{animation:none}}
+/* si la police du logo est introuvable : fondu simple du logo entier */
+@keyframes lgIn{from{opacity:0}to{opacity:1}}
+.lfade{animation:lgIn 1.2s ease-out both}
+@media (prefers-reduced-motion:reduce){.lfade{animation:none!important}}

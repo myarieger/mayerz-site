@@ -197,6 +197,20 @@
     if (!may || !erz || !frame || !svg || !svg.getBoundingClientRect().width) { reveal(); return; }  /* pas d'accueil, ou version téléphone */
     setTimeout(reveal, 5000);                                                /* filet de sécurité : le logo ne reste jamais caché */
 
+    /* On attend que la vraie police du logo (Gunter) soit chargée AVANT de mesurer les lettres,
+       sinon les espaces seraient ceux de la police de secours et le logo serait déformé. */
+    var wait = (document.fonts && document.fonts.load)
+      ? Promise.race([document.fonts.load('149px gunter'), new Promise(function (r) { setTimeout(r, 3000); })])
+      : Promise.resolve();
+    wait.then(function () { try { build(); } catch (e) { fallback(); } });
+
+    function fallback() {                                                    /* police introuvable : fondu simple du logo entier, sans rien déformer */
+      var g = document.getElementById('Group_3'); if (g) g.setAttribute('class', 'lfade');
+      reveal();
+    }
+
+    function build() {
+    if (document.fonts && document.fonts.check && !document.fonts.check('149px gunter')) { fallback(); return; }
     var NS2 = 'http://www.w3.org/2000/svg';
     var DELAYS = [0.1, 0.45, 0.85, 1.15, 1.55, 1.95];                        /* M A Y E R Z, mesurés sur la vidéo */
     var n = 0;
@@ -221,6 +235,7 @@
     frame.setAttribute('class', 'lframe');
     frame.addEventListener('animationend', function () { frame.style.strokeDasharray = 'none'; frame.style.strokeDashoffset = '0'; });
     reveal();
+    }
   }
 
   function safe(f) { try { f(); } catch (e) { if (window.console) console.warn("anim.js", e); } }
