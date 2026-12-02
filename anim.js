@@ -146,6 +146,7 @@
     /* ne pas animer un élément déjà contenu dans une autre unité */
     seen = seen.filter(function (u) { return !seen.some(function (o) { return o !== u && o.contains(u); }); });
 
+    var items = [];
     var rects = seen.map(rect);                                             /* mesuré avant que quoi que ce soit ne bouge */
     seen.forEach(function (unit, idx) {
       var s = size(unit), m = Math.max(s.w, s.h);
@@ -164,12 +165,27 @@
       g.style.setProperty('--dl', '-' + between(0, 10).toFixed(1) + 's');
       unit.parentNode.insertBefore(g, unit);
       g.appendChild(unit);
-      watch(g);
+      items.push({ g: g, y: q.y, h: q.h });
     });
+
+    /* Pause des formes hors de l'écran — calcul basé sur le défilement (IntersectionObserver est peu fiable sur les éléments SVG dans Safari) */
+    var ticking = false;
+    function update() {
+      ticking = false;
+      var s0 = svg.getBoundingClientRect(), kk = s0.width / vb.width;
+      if (!kk) return;
+      var top = -s0.top / kk - 400, bottom = (innerHeight - s0.top) / kk + 400;
+      items.forEach(function (it) { it.g.classList.toggle('off', it.y + it.h < top || it.y > bottom); });
+    }
+    function onMove() { if (!ticking) { ticking = true; requestAnimationFrame(update); } }
+    window.addEventListener('scroll', onMove, { passive: true });
+    window.addEventListener('resize', onMove);
+    update();
   }
 
-  function start() { htmlShapes(); svgShapes(); }
+  function safe(f) { try { f(); } catch (e) { if (window.console) console.warn("anim.js", e); } }
+  function start() { safe(htmlShapes); safe(svgShapes); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
-  window.addEventListener('load', svgShapes);
-  window.addEventListener('resize', svgShapes);                             /* si on passe du téléphone à l'ordinateur */
+  window.addEventListener("load", function () { safe(svgShapes); });
+  window.addEventListener("resize", function () { safe(svgShapes); });                             /* si on passe du téléphone à l'ordinateur */
 })();
