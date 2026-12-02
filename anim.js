@@ -186,9 +186,47 @@
     update();
   }
 
+  /* ---------- 3. Animation d'ouverture du logo (accueil) — reprise de « Comp 1.mp4 » ----------
+     Les lettres M-A-Y-E-R-Z apparaissent en fondu, une à une (0,1 s → 2,2 s), puis le cadre se trace (3,3 s → 4,5 s). */
+  function logoIntro() {
+    var root = document.documentElement;
+    function reveal() { root.classList.remove('logo-pre'); }
+    var may = document.getElementById('MAY'), erz = document.getElementById('ERZ');
+    var frame = document.getElementById('Rectangle_4');
+    var svg = document.querySelector('svg.stage');
+    if (!may || !erz || !frame || !svg || !svg.getBoundingClientRect().width) { reveal(); return; }  /* pas d'accueil, ou version téléphone */
+    setTimeout(reveal, 5000);                                                /* filet de sécurité : le logo ne reste jamais caché */
+
+    var NS2 = 'http://www.w3.org/2000/svg';
+    var DELAYS = [0.1, 0.45, 0.85, 1.15, 1.55, 1.95];                        /* M A Y E R Z, mesurés sur la vidéo */
+    var n = 0;
+    [may, erz].forEach(function (text) {
+      var t = text.querySelector('tspan'); if (!t) return;
+      var word = t.textContent, pos = [];
+      for (var i = 0; i < word.length; i++) pos.push(t.getStartPositionOfChar(i).x);   /* positions réelles, quelle que soit la police */
+      var y = t.getAttribute('y') || '0';
+      while (text.firstChild) text.removeChild(text.firstChild);
+      for (var j = 0; j < word.length; j++) {
+        var s = document.createElementNS(NS2, 'tspan');
+        s.setAttribute('x', pos[j]); s.setAttribute('y', y);
+        s.setAttribute('class', 'lc');
+        s.style.animationDelay = DELAYS[n++] + 's';
+        s.textContent = word[j];
+        text.appendChild(s);
+      }
+    });
+
+    var len = 2 * (frame.width.baseVal.value + frame.height.baseVal.value);
+    frame.style.setProperty('--len', len.toFixed(1));
+    frame.setAttribute('class', 'lframe');
+    frame.addEventListener('animationend', function () { frame.style.strokeDasharray = 'none'; frame.style.strokeDashoffset = '0'; });
+    reveal();
+  }
+
   function safe(f) { try { f(); } catch (e) { if (window.console) console.warn("anim.js", e); } }
   function start() { safe(htmlShapes); safe(svgShapes); }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+  function startLogo() { if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { safe(logoIntro); }); else safe(logoIntro); }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", function () { start(); startLogo(); }); else { start(); startLogo(); }
   window.addEventListener("load", function () { safe(svgShapes); });
   window.addEventListener("resize", function () { safe(svgShapes); });                             /* si on passe du téléphone à l'ordinateur */
 })();
