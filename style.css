@@ -329,3 +329,19 @@ a,button{-webkit-tap-highlight-color:rgba(0,0,0,.08)}
 
 /* ===== Projet 4 (ordinateur) : affiche animée = vraie vidéo HTML posée sur le design (au lieu d'un foreignObject, mal placé sous Safari) ===== */
 .fvid-ov{position:absolute;left:61.979%;top:42.041%;width:28.646%;height:13.885%;overflow:hidden;background:#E8E1D3}
+
+/* ===== Téléphone : 4 liens dans l'en-tête (Accueil, Portfolio, Moi, Contact) sur une seule ligne ===== */
+@media (max-width:560px){
+  .nav a{white-space:nowrap;padding:12px 2px}
+  .top .nav{gap:9px}
+  .nav a:not(.on){font-size:12px}
+  .nav a.on{font-size:12px}
+  .nav a.on::before{width:.7em;height:.7em;margin-right:.3em}
+  .nav-right{gap:0}
+}
+@media (max-width:400px){
+  .top{gap:8px}
+  .top .logo img{width:58px}
+  .top .nav{gap:6px}
+  .nav a,.nav a:not(.on),.nav a.on{font-size:11px;letter-spacing:.01em;padding:12px 1px}
+}

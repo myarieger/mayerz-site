@@ -274,9 +274,10 @@
         return e;
       }
       var hasSquiggle = !!flow.querySelector('svg.squiggle');
+      var isMoiPage = !!(flow.querySelector(".p-head") && flow.querySelector(".expert"));   /* page « Moi » : la vague reste entre le texte et « Mes expertises » */
       /* espaces libres de la page (entre les textes et au-dessus du trait noir du pied de page) : la grande vague bleue y reste coincée */
       var footEl = flow.querySelector('.foot-in'), footY = footEl ? footEl.getBoundingClientRect().top - fr.top : Infinity;
-      var obs = Array.prototype.map.call(flow.querySelectorAll('p,h1,h2,h3,.sec-no,.eyebrow,.next,.btn'), function (el) {
+      var obs = Array.prototype.map.call(flow.querySelectorAll('p,h1,h2,h3,.sec-no,.eyebrow,.next,.btn,.exp-row'), function (el) {
         var r = el.getBoundingClientRect(); return { t: r.top - fr.top, b: r.bottom - fr.top };
       }).filter(function (h) { return h.b - h.t > 0; });
       if (footY < Infinity) obs.push({ t: footY, b: footY + 2 });
@@ -321,7 +322,7 @@
             if (g[1] - g[0] < 34) return;
             var d = my0 < g[0] ? g[0] - my0 : (my0 > g[1] ? my0 - g[1] : 0);
             /* vague du pied de page : l'espace entre le dernier bloc (bouton « Projet suivant » / « Envoyer ») et le trait noir */
-            if (footY < Infinity && g[1] === footY && my0 > footY - 260) d = -1;
+            if (footY < Infinity && g[1] === footY && my0 > footY - 260 && !isMoiPage) d = -1;
             if (d < bd) { bd = d; best = g; }
           });
           if (best) {
